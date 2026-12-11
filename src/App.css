@@ -2922,18 +2922,21 @@ td.primary-cell {
 
 @media (max-width: 520px) {
   .auth-page {
-    align-items: end;
+    align-items: center;
+    min-height: 0;
+    height: 100dvh;
     padding:
-      max(8px, env(safe-area-inset-top))
+      max(20px, env(safe-area-inset-top))
       8px
-      max(8px, env(safe-area-inset-bottom));
+      max(20px, env(safe-area-inset-bottom));
   }
 
   .auth-modal-card {
     width: 100%;
-    max-height: calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    max-height: calc(100vh - 40px);
+    max-height: calc(100dvh - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
     padding: 24px 16px;
-    border-radius: 16px 16px 12px 12px;
+    border-radius: 16px;
     overscroll-behavior: contain;
   }
 
