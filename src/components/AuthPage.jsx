@@ -3,14 +3,6 @@ import api from '../api'
 import { getErrorMessage } from './utils'
 
 export function AuthProcessingOverlay({ label }) {
-  useEffect(() => {
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.body.style.overflow = previousOverflow
-    }
-  }, [])
-
   return (
     <div className="auth-processing-overlay" role="status" aria-live="polite" aria-label={label}>
       <div className="auth-processing-mark" aria-hidden="true">
