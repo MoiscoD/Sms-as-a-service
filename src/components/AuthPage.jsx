@@ -52,6 +52,14 @@ export default function AuthPage({
     return () => window.removeEventListener('keydown', closeOnEscape)
   }, [busy, onBack])
 
+  useEffect(() => {
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = previousOverflow
+    }
+  }, [])
+
   const resendVerification = async (email) => {
     setBusy(true)
     setError('')
@@ -139,7 +147,13 @@ export default function AuthPage({
         if (event.target === event.currentTarget) onBack()
       }}
     >
-      <section className="auth-card auth-modal-card" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+      <section
+        className="auth-card auth-modal-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="auth-title"
+        aria-describedby="auth-description"
+      >
         <button className="auth-close" type="button" onClick={onBack} aria-label="Close sign-in">×</button>
         <a
           className="brand auth-brand"
@@ -155,7 +169,7 @@ export default function AuthPage({
         </a>
         <p className="eyebrow">SMS CAMPAIGN WORKSPACE</p>
         <h1 id="auth-title">{title}</h1>
-        <p className="muted">
+        <p className="muted" id="auth-description">
           {mode === 'login' && 'Sign in to manage your contacts and campaigns.'}
           {mode === 'register' && 'Get started with your messaging workspace.'}
           {mode === 'forgot' && 'Enter your email and we’ll send a secure password reset link.'}

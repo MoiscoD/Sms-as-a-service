@@ -2923,14 +2923,142 @@ td.primary-cell {
 @media (max-width: 520px) {
   .auth-page {
     align-items: end;
-    padding: 10px;
+    padding:
+      max(8px, env(safe-area-inset-top))
+      8px
+      max(8px, env(safe-area-inset-bottom));
   }
 
   .auth-modal-card {
     width: 100%;
-    max-height: calc(100vh - 20px);
-    padding: 25px 20px;
-    border-radius: 15px;
+    max-height: calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    padding: 24px 16px;
+    border-radius: 16px 16px 12px 12px;
+    overscroll-behavior: contain;
+  }
+
+  .auth-modal-card .auth-brand {
+    margin-bottom: 18px;
+  }
+
+  .auth-modal-card h1 {
+    padding-right: 38px;
+    font-size: 23px;
+  }
+
+  .auth-modal-card > .muted {
+    margin-bottom: 18px;
+  }
+
+  .auth-close {
+    top: 8px;
+    right: 8px;
+    width: 44px;
+    height: 44px;
+  }
+
+  .auth-modal-card .form-stack {
+    gap: 10px;
+  }
+
+  .auth-modal-card .form-stack label {
+    font-size: 12px;
+  }
+
+  .auth-modal-card input {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .auth-modal-card .button,
+  .auth-modal-card .auth-social-button,
+  .auth-modal-card .auth-inline-link {
+    min-height: 44px;
+  }
+
+  .auth-social-list {
+    gap: 7px;
+  }
+
+  .auth-divider {
+    margin: 12px 0;
+  }
+
+  .auth-switch {
+    margin-top: 16px;
+  }
+}
+
+@media (max-width: 760px) {
+  .auth-page {
+    overscroll-behavior: contain;
+  }
+
+  .auth-modal-card {
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+@media (max-height: 650px) and (orientation: landscape) {
+  .auth-page {
+    align-items: center;
+    padding: 8px;
+  }
+
+  .auth-modal-card {
+    width: min(680px, 100%);
+    max-height: calc(100dvh - 16px);
+    padding: 18px 20px;
+  }
+
+  .auth-modal-card .auth-brand {
+    margin-bottom: 12px;
+  }
+
+  .auth-modal-card h1 {
+    font-size: 21px;
+  }
+
+  .auth-modal-card > .muted {
+    margin-bottom: 12px;
+  }
+
+  .auth-social-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .auth-social-button {
+    padding: 6px;
+  }
+}
+
+@media (min-width: 521px) and (max-width: 760px) {
+  .auth-modal-card {
+    max-height: calc(100dvh - 24px);
+  }
+}
+
+@media (max-width: 360px) {
+  .auth-modal-card {
+    padding-inline: 14px;
+  }
+
+  .auth-modal-card h1 {
+    font-size: 21px;
+  }
+
+  .auth-modal-card .brand-name {
+    font-size: 10px;
+  }
+
+  .auth-social-button {
+    font-size: 11px;
+  }
+}
+
+@supports (height: 100dvh) {
+  .auth-processing-overlay {
+    min-height: 100dvh;
   }
 }
 
