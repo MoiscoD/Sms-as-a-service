@@ -127,7 +127,7 @@ export default function LandingPage({ onLogin, onRegister }) {
               <a href="/contact"> Report a concern </a>
               <a href="mailto:Darelmerdigitalservices@gmail.com">Darelmerdigitalservices@gmail.com</a>
               <span>
-                <a href="tel:+2349034020905"> 📞 +234 903 402 0905</a> <p>Support available 24 hours.</p>
+                <a href="tel:+2349034020905"> 📞 Dar Elmer’s Digital Services</a> <p>Support available 24 hours.</p>
               <p>Lagos, Nigeria</p> 
               </span>
               

@@ -45,7 +45,17 @@ export default function DashboardPage({ data, onNavigate, servicesUnlocked }) {
         ))}
       </section>
 
-      <section className="dashboard-lower">
+      <section className={`dashboard-lower ${servicesUnlocked ? '' : 'dashboard-lower-wallet-only'}`}>
+        <article className="panel wallet-teaser">
+          <div className="wallet-teaser-icon">₦</div>
+          <p className="eyebrow">WALLET BALANCE</p>
+          <strong>{balance === undefined ? '—' : currency(balance)}</strong>
+          <p className="muted">Top up your wallet to send campaigns.</p>
+          <button className="button button-primary button-wide" onClick={() => onNavigate('wallet')} disabled={!servicesUnlocked}>
+            Add funds
+          </button>
+        </article>
+
         <article className="panel recent-panel">
           <div className="panel-heading">
             <div>
@@ -71,16 +81,6 @@ export default function DashboardPage({ data, onNavigate, servicesUnlocked }) {
               </table>
             </div>
           ) : <EmptyState title="No campaigns yet" detail="Create a campaign to see activity here." icon="🪪" />}
-        </article>
-
-        <article className="panel wallet-teaser">
-          <div className="wallet-teaser-icon">₦</div>
-          <p className="eyebrow">WALLET BALANCE</p>
-          <strong>{balance === undefined ? '—' : currency(balance)}</strong>
-          <p className="muted">Top up your wallet to send campaigns.</p>
-          <button className="button button-primary button-wide" onClick={() => onNavigate('wallet')} disabled={!servicesUnlocked}>
-            Add funds
-          </button>
         </article>
       </section>
       {servicesUnlocked && (

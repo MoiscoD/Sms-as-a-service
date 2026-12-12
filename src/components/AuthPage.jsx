@@ -2,6 +2,59 @@ import { useEffect, useState } from 'react'
 import api from '../api'
 import { getErrorMessage } from './utils'
 
+function AuthPasswordField({
+  id,
+  name,
+  label,
+  value,
+  onChange,
+  visible,
+  onToggle,
+  minLength,
+  autoComplete,
+}) {
+  return (
+    <div className="auth-password-field-group">
+      <label htmlFor={id}>{label}</label>
+      <div className="auth-password-input-wrap">
+        <input
+          className="auth-password-input"
+          id={id}
+          type={visible ? 'text' : 'password'}
+          name={name}
+          value={value}
+          onChange={onChange}
+          required
+          minLength={minLength}
+          autoComplete={autoComplete}
+        />
+        <button
+          className="auth-password-toggle"
+          type="button"
+          aria-label={visible ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}
+          aria-pressed={visible}
+          onClick={onToggle}
+        >
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            {visible ? (
+              <>
+                <path d="M3 3l18 18" />
+                <path d="M10.6 10.6a2 2 0 002.8 2.8" />
+                <path d="M9.9 5.2A10.8 10.8 0 0112 5c5.5 0 9 7 9 7a15.7 15.7 0 01-3.1 3.8M6.2 6.2C3.9 7.8 3 12 3 12s3.5 7 9 7a10.7 10.7 0 004.1-.8" />
+              </>
+            ) : (
+              <>
+                <path d="M3 12s3.5-7 9-7 9 7 9 7-3.5 7-9 7-9-7-9-7z" />
+                <circle cx="12" cy="12" r="3" />
+              </>
+            )}
+          </svg>
+        </button>
+      </div>
+    </div>
+  )
+}
+
 export function AuthProcessingOverlay({ label }) {
   return (
     <div className="auth-processing-overlay" role="status" aria-live="polite" aria-label={label}>
@@ -26,14 +79,34 @@ export default function AuthPage({
 }) {
   const [mode, setMode] = useState(initialMode)
   const [form, setForm] = useState({ name: '', email: initialEmail, phone: '', password: '' })
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [passwordVisibility, setPasswordVisibility] = useState({
+    password: false,
+    confirmPassword: false,
+  })
   const [busy, setBusy] = useState(false)
   const [processingAuth, setProcessingAuth] = useState(false)
   const [error, setError] = useState(initialError)
   const [notice, setNotice] = useState(initialNotice)
   const [unverifiedEmail, setUnverifiedEmail] = useState(initialEmail)
 
-  const update = (event) =>
-    setForm((current) => ({ ...current, [event.target.name]: event.target.value }))
+  const update = (event) => {
+    const { name, value } = event.target
+    setForm((current) => ({ ...current, [name]: value }))
+    if (mode === 'reset' && name === 'password' && value === confirmPassword) {
+      setError('')
+    }
+  }
+
+  const updateConfirmPassword = (event) => {
+    const { value } = event.target
+    setConfirmPassword(value)
+    if (form.password === value) setError('')
+  }
+
+  const hidePasswords = () => {
+    setPasswordVisibility({ password: false, confirmPassword: false })
+  }
 
   useEffect(() => {
     const closeOnEscape = (event) => {
@@ -76,6 +149,12 @@ export default function AuthPage({
 
   const submit = async (event) => {
     event.preventDefault()
+    if (mode === 'reset' && form.password !== confirmPassword) {
+      setError('The passwords do not match. Please recheck both fields.')
+      setNotice('')
+      return
+    }
+
     setError('')
     setNotice('')
     setBusy(true)
@@ -102,6 +181,9 @@ export default function AuthPage({
           token: resetToken,
           password: form.password,
         })
+        setForm((current) => ({ ...current, password: '' }))
+        setConfirmPassword('')
+        setPasswordVisibility({ password: false, confirmPassword: false })
         setMode('login')
         setNotice(data.message)
       } else {
@@ -204,18 +286,36 @@ export default function AuthPage({
               </label>
             )}
             {(mode === 'login' || mode === 'register' || mode === 'reset') && (
-              <label>
-                {mode === 'reset' ? 'New password' : 'Password'}
-                <input
-                  type="password"
-                  name="password"
-                  value={form.password}
-                  onChange={update}
-                  required
-                  minLength={mode === 'login' ? undefined : 8}
-                  autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-                />
-              </label>
+              <AuthPasswordField
+                id="auth-password"
+                name="password"
+                label={mode === 'reset' ? 'New password' : 'Password'}
+                value={form.password}
+                onChange={update}
+                visible={passwordVisibility.password}
+                minLength={mode === 'login' ? undefined : 8}
+                autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                onToggle={() => setPasswordVisibility((current) => ({
+                  ...current,
+                  password: !current.password,
+                }))}
+              />
+            )}
+            {mode === 'reset' && (
+              <AuthPasswordField
+                id="auth-confirm-password"
+                name="confirm-password"
+                label="Confirm new password"
+                value={confirmPassword}
+                onChange={updateConfirmPassword}
+                visible={passwordVisibility.confirmPassword}
+                minLength={8}
+                autoComplete="new-password"
+                onToggle={() => setPasswordVisibility((current) => ({
+                  ...current,
+                  confirmPassword: !current.confirmPassword,
+                }))}
+              />
             )}
             {error && <p className="inline-message error-message">{error}</p>}
             {notice && <p className="inline-message success-message">{notice}</p>}
@@ -284,6 +384,7 @@ export default function AuthPage({
             )}
             <button type="button" className="button button-primary button-wide" onClick={() => {
               setMode('login')
+              hidePasswords()
               setError('')
               setNotice('')
             }}>
@@ -295,6 +396,7 @@ export default function AuthPage({
         {mode === 'login' && (
           <button type="button" className="auth-inline-link auth-forgot-link" onClick={() => {
             setMode('forgot')
+            hidePasswords()
             setError('')
             setNotice('')
           }}>
@@ -306,6 +408,7 @@ export default function AuthPage({
           {mode === 'login' && <>New to Dar Elmer?{' '}
             <button type="button" className="text-button" onClick={() => {
               setMode('register')
+              hidePasswords()
               setError('')
               setNotice('')
             }}>Create an account</button>
@@ -313,12 +416,14 @@ export default function AuthPage({
           {mode === 'register' && <>Already have an account?{' '}
             <button type="button" className="text-button" onClick={() => {
               setMode('login')
+              hidePasswords()
               setError('')
               setNotice('')
             }}>Sign in</button>
           </>}
           {(mode === 'forgot' || mode === 'reset') && <button type="button" className="text-button" onClick={() => {
             setMode('login')
+            hidePasswords()
             setError('')
             setNotice('')
           }}>Back to sign in</button>}
